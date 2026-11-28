@@ -537,9 +537,21 @@ function parse_block_scalar(array $raws, int &$r, string $text, int $ind, bool $
 	return $dashes . $key . $json;
 }
 
+final class ParseState
+{
+	public static ?string $lastError = null;
+}
+
+// Message from the most recent failed parse, or null if it succeeded.
+function parse_last_error(): ?string
+{
+	return ParseState::$lastError;
+}
+
 // Parses the supported block-style YAML subset.
 function parse(string $input, int $pos = 0, ?int &$ndocs = null, array $callbacks = []): mixed
 {
+	ParseState::$lastError = null;
 	try {
 		$L = [];
 		$raws = preg_split('/\r\n|\n|\r/', $input);
@@ -580,6 +592,7 @@ function parse(string $input, int $pos = 0, ?int &$ndocs = null, array $callback
 		}
 		return $v;
 	} catch (\RuntimeException $e) {
+		ParseState::$lastError = $e->getMessage();
 		trigger_error('yaml_parse(): ' . $e->getMessage(), E_USER_WARNING);
 		return false;
 	}
@@ -594,6 +607,7 @@ function parse_file(string $filename, int $pos = 0, ?int &$ndocs = null, array $
 {
 	$input = file_get_contents($filename);
 	if ($input === false) {
+		ParseState::$lastError = "cannot read file: $filename";
 		return false;
 	}
 	return parse($input, $pos, $ndocs, $callbacks);
@@ -603,6 +617,7 @@ function parse_url(string $url, int $pos = 0, ?int &$ndocs = null, array $callba
 {
 	$input = file_get_contents($url);
 	if ($input === false) {
+		ParseState::$lastError = "cannot read URL: $url";
 		return false;
 	}
 	return parse($input, $pos, $ndocs, $callbacks);

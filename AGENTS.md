@@ -18,7 +18,7 @@ PHP 8.2+ library: a pure-PHP polyfill for the PECL yaml extension's
 
 ## Commands
 
-- All tests: `php unit_tests.php` (or `composer test`). Currently 134 pass.
+- All tests: `php unit_tests.php` (or `composer test`). Currently 138 pass.
 - Subset: `php unit_tests.php -f REGEX` (`--filter=`). Case-insensitive,
   matched against check names. Exits 1 if nothing matches.
 - Failures only: `--simple` (composes with `-f`). Colors are off when

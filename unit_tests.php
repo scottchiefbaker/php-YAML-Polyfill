@@ -241,6 +241,23 @@ check('parse warns on error', true, (function () {
 	restore_error_handler();
 	return $w;
 })());
+check('last error set on parse failure', true, (function () {
+	\YamlPolyfill\parse("a: [1, 2\n");
+	return \YamlPolyfill\parse_last_error() !== null;
+})());
+check('last error null on valid false', [false, null], (function () {
+	$v = \YamlPolyfill\parse("false");
+	return [$v, \YamlPolyfill\parse_last_error()];
+})());
+check('last error cleared after success', null, (function () {
+	\YamlPolyfill\parse("a: [1, 2\n");
+	\YamlPolyfill\parse("a: 1\n");
+	return \YamlPolyfill\parse_last_error();
+})());
+check('last error on missing file', 'cannot read file: /nonexistent/x.yml', (function () {
+	\YamlPolyfill\parse_file('/nonexistent/x.yml');
+	return \YamlPolyfill\parse_last_error();
+})());
 foreach ([
 	'scalars'       => ['a', '', ' x', 'true', '1', '1.5', 'a: b', '#x', "l1\nl2", "q\"'\\", 'null', 'é', "\x01"],
 	'mixed'         => ['k' => [1, 2.5, null, true, ['n' => ['x', 'y']], [[1], [2, 3]]], '5' => 'five', 'a b' => 'c: d'],
