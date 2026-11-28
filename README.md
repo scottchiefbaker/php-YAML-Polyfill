@@ -156,6 +156,19 @@ if ($result === false) {
 }
 ```
 
+To tell a parse failure apart from a valid `false` document, call
+`YamlPolyfill\parse_last_error()`. It returns the message from the most recent
+failed parse (or file/URL read) in this polyfill, or `null` if the last call
+succeeded. It does not reflect calls to the PECL `yaml_parse()` when that
+extension is loaded.
+
+```php
+$result = yaml_parse("[unclosed");
+if ($result === false && \YamlPolyfill\parse_last_error() !== null) {
+    // real failure
+}
+```
+
 ## Limitations
 
 This polyfill favors simplicity over full spec compliance. YAML Features
